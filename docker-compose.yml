@@ -1,0 +1,27 @@
+services:
+  ollama-proxy:
+    build: .
+    container_name: ollama-proxy
+    ports:
+      - "127.0.0.1:${PROXY_PORT:-11435}:${PROXY_PORT:-11435}"
+    environment:
+      - UPSTREAM_OLLAMA_URL=${UPSTREAM_OLLAMA_URL:-http://host.docker.internal:11434}
+      - PROXY_PORT=${PROXY_PORT:-11435}
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+      - BODY_LIMIT_MB=${BODY_LIMIT_MB:-100}
+      - REQUEST_TIMEOUT_MS=${REQUEST_TIMEOUT_MS:-600000}
+    networks:
+      - proxy-net
+    labels:
+      - "traefik.enable=${TRAEFIK_ENABLED:-false}"
+      - "traefik.docker.network=${TRAEFIK_NETWORK:-proxy-net}"
+      - "traefik.http.routers.ollama-proxy.rule=Host(`${DOMAIN_NAME:-localhost}`)"
+      - "traefik.http.routers.ollama-proxy.entrypoints=${TRAEFIK_ENTRYPOINT:-websecure}"
+      - "traefik.http.routers.ollama-proxy.tls.certresolver=${TRAEFIK_CERTRESOLVER:-myresolver}"
+      - "traefik.http.services.ollama-proxy.loadbalancer.server.port=${PROXY_PORT:-11435}"
+    restart: unless-stopped
+
+networks:
+  proxy-net:
+    external: true
+    name: ${TRAEFIK_NETWORK:-proxy-net}

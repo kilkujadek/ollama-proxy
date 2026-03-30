@@ -1,0 +1,18 @@
+{
+  "name": "ollama-non-stream-proxy",
+  "version": "1.0.0",
+  "description": "Proxy for Ollama to force non-streaming responses",
+  "main": "index.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node index.mjs",
+    "dev": "node --watch index.mjs"
+  },
+  "dependencies": {
+    "fastify": "^5.0.0",
+    "@fastify/reply-from": "^12.0.0"
+  },
+  "devDependencies": {
+    "pino-pretty": "^11.0.0"
+  }
+}
